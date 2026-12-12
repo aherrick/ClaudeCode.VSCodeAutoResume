@@ -44,9 +44,9 @@ sealed class TranscriptWatcher(string projectsDir)
         public BlockedSession? Blocked;
     }
 
-    readonly Dictionary<string, FileState> files = new(StringComparer.OrdinalIgnoreCase);
+    readonly Dictionary<string, FileState> files = [with(StringComparer.OrdinalIgnoreCase)];
 
-    public List<BlockedSession> Blocked => files.Values.Select(f => f.Blocked).OfType<BlockedSession>().ToList();
+    public List<BlockedSession> Blocked => [.. files.Values.Select(f => f.Blocked).OfType<BlockedSession>()];
 
     public void Poll()
     {

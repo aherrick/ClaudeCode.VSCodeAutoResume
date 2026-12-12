@@ -44,7 +44,7 @@ Or run it from source:
 dotnet run -c Release
 ```
 
-Or build it and run `bin\Release\net10.0-windows\ClaudeAutoResume.exe`. Right-click the tray icon and tick **Start with Windows** to keep it running.
+Or build it and run `bin\Release\net11.0-windows\ClaudeAutoResume.exe`. Right-click the tray icon and tick **Start with Windows** to keep it running.
 
 The icon is green while watching and orange while a session is waiting for a reset. Hover over it to see the countdown.
 
