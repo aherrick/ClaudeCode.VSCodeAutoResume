@@ -36,7 +36,7 @@ Each resume costs one short Haiku call, about $0.001 at API prices. It runs the 
 
 ## Run it
 
-Download `ClaudeAutoResume.exe` from [Releases](https://github.com/aherrick/ClaudeCode.VSCodeAutoResume/releases) and run it. It's a single file with .NET included, so there's nothing to install. Pushing a `v*` tag builds and publishes a new release.
+Download `ClaudeAutoResume.exe` from [Releases](https://github.com/aherrick/ClaudeCode.VSCodeAutoResume/releases) and run it. It's a single file with .NET included, so there's nothing to install. Every push to `main` builds and publishes a new release.
 
 Or run it from source:
 
