@@ -2,7 +2,19 @@
 
 A Windows tray app. When a Claude Code session in VS Code stops on a usage limit (the 5-hour or weekly limit), it waits until the limit resets and sends that session a message to continue. The session picks the message up in its own panel and carries on, whether or not you're at the PC.
 
-It doesn't touch any windows, doesn't type anything, and needs no changes to your Claude Code or VS Code settings. It only handles sessions from the VS Code extension: the Claude Code CLI already resumes itself.
+It doesn't touch any windows and doesn't type anything. It only handles sessions from the VS Code extension: the Claude Code CLI already resumes itself.
+
+## Setup for Bypass permissions sessions
+
+If a session runs in **Bypass permissions** mode, Claude Code holds messages from other sessions for your approval ("Held message from another session"), so the resume waits until you click **Deliver**. Other modes, such as Auto, get the message right away.
+
+To let it through unattended, add this to `%USERPROFILE%\.claude\settings.json`:
+
+```json
+{ "crossSessionInbound": "accept" }
+```
+
+This delivers messages from any of your local sessions without review, not just this app's.
 
 ## How it works
 
@@ -23,6 +35,10 @@ It doesn't touch any windows, doesn't type anything, and needs no changes to you
 Each resume costs one short Haiku call, about $0.001 at API prices. It runs the `claude` on your PATH, or else the copy that comes with the VS Code extension.
 
 ## Run it
+
+Download `ClaudeAutoResume.exe` from [Releases](https://github.com/aherrick/ClaudeCode.VSCodeAutoResume/releases) and run it. It's a single file with .NET included, so there's nothing to install. Pushing a `v*` tag builds and publishes a new release.
+
+Or run it from source:
 
 ```powershell
 dotnet run -c Release
