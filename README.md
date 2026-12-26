@@ -56,7 +56,7 @@ The icon is green while watching and orange while a session is waiting for a res
 
 ## Limits
 
-- The session has to still be open in VS Code at the reset. A closed session isn't running, so there's nothing to send the message to.
+- The session has to still be open in VS Code at the reset. A closed session isn't running, so there's nothing to send the message to. The app drops a session from the list once it's closed (it checks `%USERPROFILE%\.claude\sessions`, where running sessions register), and picks it up again if you reopen it.
 - The PC has to be awake. If it's asleep at the reset, the app resumes the session once it wakes.
 - It relies on how Claude Code sessions message each other, which an update could change. If that happens, the app tells you each time a resume fails.
 

@@ -141,7 +141,8 @@ sealed class TrayApp : ApplicationContext
         base.ExitThreadCore();
     }
 
-    static string When(DateTimeOffset t) => t.Date == DateTimeOffset.Now.Date ? t.ToString("t") : t.ToString("ddd t");
+    // In a custom format "t" is only the A or P of AM/PM, so the short time goes in on its own: "Wed 6:00 AM".
+    static string When(DateTimeOffset t) => t.Date == DateTimeOffset.Now.Date ? t.ToString("t") : $"{t:ddd} {t:t}";
 
     static string Until(DateTimeOffset t, DateTimeOffset now)
     {

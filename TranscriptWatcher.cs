@@ -46,7 +46,23 @@ sealed class TranscriptWatcher(string projectsDir)
 
     readonly Dictionary<string, FileState> files = [with(StringComparer.OrdinalIgnoreCase)];
 
-    public List<BlockedSession> Blocked => [.. files.Values.Select(f => f.Blocked).OfType<BlockedSession>()];
+    // Each running session registers in ~/.claude/sessions next to ~/.claude/projects.
+    readonly string sessionsDir = Path.Combine(Path.GetDirectoryName(projectsDir.TrimEnd('\\', '/'))!, "sessions");
+
+    /// <summary>
+    /// The sessions stopped on a limit that are still open. A closed one can't be sent anything, so it isn't listed
+    /// (a chat that hit the weekly limit and was closed would otherwise wait for days). If it's opened again, it's back.
+    /// </summary>
+    public List<BlockedSession> Blocked
+    {
+        get
+        {
+            List<BlockedSession> blocked = [.. files.Values.Select(f => f.Blocked).OfType<BlockedSession>()];
+            if (blocked.Count == 0) return blocked;
+            var running = RunningSessionIds();
+            return [.. blocked.Where(s => running.Contains(s.SessionId))];
+        }
+    }
 
     public void Poll()
     {
@@ -135,6 +151,37 @@ sealed class TranscriptWatcher(string projectsDir)
             if (Regex.Replace(dir, "[^a-zA-Z0-9]", "-").Equals(projectDir, StringComparison.OrdinalIgnoreCase))
                 return dir;
         return cwd;
+    }
+
+    /// <summary>
+    /// The ids of the Claude Code sessions running now. While a session runs, Claude Code keeps a file for it in
+    /// ~/.claude/sessions/&lt;pid&gt;.json with its "sessionId" and "pid". A session that crashed can leave its file
+    /// behind, so its process has to be alive too.
+    /// </summary>
+    HashSet<string> RunningSessionIds()
+    {
+        var ids = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        if (!Directory.Exists(sessionsDir)) return ids;
+        foreach (var path in Directory.EnumerateFiles(sessionsDir, "*.json"))
+        {
+            try
+            {
+                using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+                using var doc = JsonDocument.Parse(stream);
+                if (Text(doc.RootElement, "sessionId") is { } id
+                    && Child(doc.RootElement, "pid") is { ValueKind: JsonValueKind.Number } pid && pid.TryGetInt32(out int p)
+                    && IsRunning(p))
+                    ids.Add(id);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException) { } // try again next time
+        }
+        return ids;
+    }
+
+    static bool IsRunning(int pid)
+    {
+        try { using var _ = System.Diagnostics.Process.GetProcessById(pid); return true; }
+        catch (ArgumentException) { return false; } // no process with that id
     }
 
     static JsonElement? Child(JsonElement? e, string name) =>
